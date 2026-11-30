@@ -88,12 +88,13 @@ func empty_action_zone() -> void:
 			EventBus.player_defensive_actions_removed.emit(card["effect_per_slot"][0]["id"], card["effect_per_slot"][0]["value"])
 			card_manager_ref.flip_card_in_hand(card)
 		card_manager_ref.return_card_to_hand(card)
-
-	#Mise à jours des pips défensif des ennemis
-	update_opponent_defensive_actions()
-	EventBus.card_removed_from_action_zone.emit(true)
+	
 	action_zone.clear()
 	stop_all_card_layout_animations()
+	
+	#Mise à jour des previews (zone déjà vidée : le recalcul reflète l'état réel)
+	update_opponent_defensive_actions()
+	EventBus.card_removed_from_action_zone.emit(true)
 
 func update_opponent_defensive_actions() -> void:
 	EventBus.opponent_incoming_damage_updated.emit()

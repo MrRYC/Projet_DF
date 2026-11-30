@@ -176,6 +176,17 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
   directement associée au joueur (`CardManager.finish_drag`, cible = `player_ref`) ; le dépôt
   sur le joueur reste fonctionnel (chemin physique historique), le dépôt dans la main réorganise
   la main sans jouer la carte. Validé par banc souris simulée (40 checks).
+- Synchronisation du **preview de dégâts joueur** à chaque modification de l'action zone
+  (ajout, retrait, cancel, réordonnancement validé, régénération d'intentions) :
+  `OpponentManager` construit une timeline d'événements ennemis (`slot` = créneau de
+  déclenchement, comportement-seuil → `attack_order`, fin-de-tour/CANCEL → 0) réémise via
+  `player_incoming_hits_updated` ; le `DamagePreviewManager` simule la résolution (Block
+  cumulé, fenêtre Dodge par créneau, chaîne Dodge → Block → **dégâts non couverts**) **sans
+  aucun effet de bord** sur les ressources réelles. Le preview HP est un **majorant lisible** :
+  l'absorption par fracture d'une carte en main est preview séparément via
+  `card_preview_hits_requested` (cartes marquées en main). Égalité stricte preview == Fight
+  quand la main est vide ; sinon les fractures réelles == frappes marquées. Validé par bancs
+  (45 + 22 checks, dont retraits Block/Dodge par vrai clic droit).
 - Audio : playlist aléatoire (mp3) sur bus `Music` (SpectrumAnalyzer présent), MiniEqualizer
   dessiné en `_draw`, label de track.
 
@@ -193,7 +204,6 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
   `defensive_action_queue` (DefensivePips), `draw_round_rect` (MiniEqualizer),
   `AugmentData.gd`, `CardDB.gd`. Addons `Conductor` (typo `condcutor.gd`) et `AnimatedShape2D`
   présents mais non activés/non utilisés.
-- `DamagePreviewManager` : calcul de preview marqué « provisoire » ; `incoming_hits` « à voir si utile ».
 
 ### Bugs ouverts (priorité au gameplay)
 1. **`ActionZone.check_attack_turn_order()`** : `elif` inatteignable (var locale réinitialisée à 0
@@ -222,6 +232,16 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
 > `add_block()` (l'augment Dodge donnait un block) et `Player.check_evasion()` ne consommait
 > jamais le pip. La ressource dodge est désormais clampée à 1 (`MAX_DODGE_CHARGES`), consommée
 > par l'esquive (`try_to_evade`) et expirée en fin de créneau (`expire_dodge`).
+>
+> Corrigé le 30/11/2026 (synchronisation du preview de dégâts) : le preview joueur était un
+> total plat émis après le Fight (hits du tour écoulé) ; il est désormais une simulation
+> prédictive recalculée en temps réel. `empty_action_zone` vide désormais le tableau avant de
+> déclencher le recalcul des previews (l'ancien ordre produisait un preview périmé).
+>
+> Corrigé le 30/11/2026 (retraits de Block/Dodge) : la carte renvoyée en main ré-absorbait la
+> frappe par fracture dans la simulation, masquant le dégât découvert (preview figé/à 0 lors
+> d'un retrait) ; le preview HP affiche désormais les dégâts non couverts par les défenses,
+> le risque de fracture restant porté par les cartes marquées en main.
 
 ### Hygiène repo
 - `UI.tscn` (1,5 Mo) : 6 images `sub_resource type="Image"` **embarquées en base64** → diffs git

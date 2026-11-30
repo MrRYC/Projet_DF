@@ -11,7 +11,6 @@ var dimmed_opponents: Array = [] # array of opponents currently dimmed
 
 func _ready()-> void:
 	EventBus.new_turn.connect(_on_new_turn)
-	EventBus.processing.connect(_on_fight_started)
 	EventBus.action_zone_button_pressed.connect(_on_action_zone_button_pressed)
 	EventBus.opponent_marker_hovered.connect(_on_opponent_marker_hovered)
 	EventBus.opponent_marker_hovered_off.connect(_on_opponent_marker_hovered_off)
@@ -75,6 +74,43 @@ func notify_card_played()-> void:
 			opponent.on_player_card_played()
 
 ###########################################################################
+#                        PLAYER DAMAGE PREVIEW                            #
+###########################################################################
+
+#Construction de la timeline des dégats des ennemis au joueur
+func build_incoming_hits() -> void:
+	incoming_hits.clear()
+	
+	for opponent in match_up:
+		var action_name : String = opponent.data.action_type.keys()[opponent.action_type]
+		
+		if action_name != "ATTACK" and action_name != "CANCEL_COMBO":
+			continue
+		
+		var hit_count := 1
+		# en cas de multi-hit
+		#if "hit_count" in opponent.data:
+			#hit_count = opponent.data.hit_count
+		
+		for hit_i in range(hit_count):
+			var event_slot : int = 0
+			if action_name == "ATTACK" and opponent.data.behavior_type == OPPONENT_DATA.behaviors.ATTACK_AT_THRESHOLD:
+				event_slot = opponent.attack_order
+			
+			incoming_hits.append({
+				"slot": event_slot,
+				"type": action_name,
+				"damage": opponent.data.damage if action_name == "ATTACK" else 0,
+				"hit_index": hit_i,
+				"opponent": opponent
+			})
+
+#MàJ à chaque ajout, retrait ou réordonnancement de cartes dans l'Action_Zone
+func update_player_damage_preview() -> void:
+	build_incoming_hits()
+	EventBus.player_incoming_hits_updated.emit(incoming_hits)
+
+###########################################################################
 #                       OPPONENT IMAGE MANAGEMENT                         #
 ###########################################################################
 
@@ -126,7 +162,6 @@ func _on_new_turn(_deck_size, _is_first_turn)-> void:
 	incoming_hits.clear()
 	
 	var label_value : int = 0
-	var hit_order: int = 0 
 	
 	for opponent in match_up:
 		#Reinitialisation des données du tour précédent
@@ -146,20 +181,6 @@ func _on_new_turn(_deck_size, _is_first_turn)-> void:
 		if opponent.data.action_type.keys()[opponent.action_type] == "ATTACK":
 			label_value = opponent.data.damage
 			attackers.append(opponent)
-			
-			var hit_count := 1
-			# Optionnel (si plus tard du multi-hit)
-			#if "hit_count" in opponent.data:
-				#hit_count = opponent.data.hit_count
-
-			for hit_i in range(hit_count):
-				incoming_hits.append({
-					"order": hit_order,
-					"opponent": opponent,
-					"damage": opponent.data.damage,
-					"hit_index": hit_i
-				})
-				hit_order += 1
 		
 		#Mise à jour du label des intentions
 		opponent.update_intent(label_value)
@@ -171,10 +192,9 @@ func _on_new_turn(_deck_size, _is_first_turn)-> void:
 	action_zone.remove_null_markers()
 	action_zone.init_opponent_action_turn()
 	action_zone.init_markers_position()
-
-func _on_fight_started(active:bool) -> void:
-	if !active && incoming_hits!=null:
-		EventBus.player_incoming_hits_updated.emit(incoming_hits)
+	
+	#Mise à jour du preview de dégâts du joueur pour le tour à venir
+	update_player_damage_preview()
 
 func _on_action_zone_button_pressed() -> void:
 	for opponent in match_up:
@@ -250,3 +270,6 @@ func _on_incoming_damage() -> void:
 	for o in blocks_left_by_opp.keys():
 		if is_instance_valid(o):
 			o.set_incoming_preview(int(broken_by_opp[o]), int(hp_by_opp[o]))
+	
+	#Mise à jour du preview de dégâts du joueur pour le tour à venir
+	update_player_damage_preview()

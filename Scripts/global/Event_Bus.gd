@@ -107,7 +107,7 @@ signal dim_player()
 signal undim_player()
 
 #signals from Opponent_Manager to Player's DamagePreviewManager
-signal player_incoming_hits_updated(list_of_hits:Array)
+signal player_incoming_hits_updated(list_of_hits:Array) #MàJ à chaque ajout, retrait ou réordonnancement de cartes dans l'Action_Zone
 
 #signals from Opponent to TurnManager
 signal ai_attack_performed(int)
