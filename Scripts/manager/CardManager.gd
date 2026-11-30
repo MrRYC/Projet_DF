@@ -10,6 +10,7 @@ const ENEMY_COLLISION_MASK = 1
 #variables de référence vers un autre Node
 @onready var player_hand_ref: Node2D = $"../PlayerHand"
 @onready var action_zone_ref: Node = $"../ActionZone"
+@onready var player_ref : Node2D = $"../Player"
 @onready var deck_pile_ref: Node2D = $"../Piles/DeckPile"
 @onready var wound_pile_ref: Node2D = $"../Piles/WoundPile"
 @onready var discard_pile_ref: Node2D = $"../Piles/DiscardPile"
@@ -166,6 +167,10 @@ func finish_drag() -> void:
 	var card_target = is_a_card_played(card_being_dragged)
 	var player_hand_min_zone = Vector2(player_hand_ref.hand_x_position_min, 775)
 	var player_hand_max_zone = Vector2(player_hand_ref.hand_x_position_max, player_hand_ref.HAND_Y_POSITION)
+	
+	#Gestion des cartes défensives du joueur : Joue la carte si is_flipped et hors de la main
+	if !card_target and card_being_dragged.is_flipped and !is_in_bounds(card_being_dragged.position, player_hand_min_zone, player_hand_max_zone):
+		card_target = player_ref
 	
 	if card_target:
 		send_card_to_action_zone(card_being_dragged, card_target)

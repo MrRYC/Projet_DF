@@ -71,10 +71,12 @@ Main (Node2D)
 1. `Deck._ready` → `load_player_deck()` (9 cartes de `PLAYERDECK.CARDS`) → `deck_loaded` →
    **HP joueur = taille du deck** → `new_turn(true)`.
 2. Pioche de 6 cartes (`HAND_DRAW_INTERVAL`), puis `activate_action_timer` → UI lance le timer 15 s.
-3. Le joueur drag des cartes : sur un **adversaire** (attaque, carte face recto) ou sur **soi-même**
-   (clic droit = flip → augment). Une carte déjà en zone se **réordonne au clic gauche**
-   (drag & drop dans les lanes, dépôt hors zone = annulation) et est **renvoyée en main au clic
-   droit** (avec toutes les cartes jouées après elle, logique de cascade conservée).
+3. Le joueur drag des cartes : attaque ciblée sur un **adversaire** (carte face recto), ou — si
+   elle est **retournée** — dépôt **n'importe où hors de la main** : l'action défensive est
+   directement associée au joueur, sans ciblage (le clic droit dans la main retourne/dé retourne
+   la carte). Une carte déjà en zone se **réordonne au clic gauche** (drag & drop dans les
+   lanes, dépôt hors zone = annulation) et est **renvoyée en main au clic droit** (avec toutes
+   les cartes jouées après elle, logique de cascade conservée).
 4. Les adversaires tirent une intent aléatoire parmi `action_1..4` (`OPPONENT_DATA`) ; les
    attaquants génèrent des `IntentMarker` positionnés dans les lanes de l'ActionZone selon leur
    `attack_threshold` (rouge) ou fin de tour (jaune).
@@ -167,6 +169,10 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
   **préservé** par le dodge, par la fracture de carte et au passage au tour suivant ; un
   `CANCEL_COMBO` non esquivé émet `drop_combo_cards` mais ne reset pas le combo. Les deux seuls
   émetteurs de `combo_meter_cancelled` vivent dans `Player.take_damage`.
+- Jeu des cartes retournées **sans ciblage** : relâchée hors de la main, une carte retournée est
+  directement associée au joueur (`CardManager.finish_drag`, cible = `player_ref`) ; le dépôt
+  sur le joueur reste fonctionnel (chemin physique historique), le dépôt dans la main réorganise
+  la main sans jouer la carte. Validé par banc souris simulée (40 checks).
 - Audio : playlist aléatoire (mp3) sur bus `Music` (SpectrumAnalyzer présent), MiniEqualizer
   dessiné en `_draw`, label de track.
 
