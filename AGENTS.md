@@ -155,9 +155,12 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
   ancien/nouveau code (y compris « 2 attaquants fin de tour + carte déposée sur le sprite »).
 - Réordonnancement manuel de l'ActionZone : drag & drop au clic gauche sur une carte en zone
   (insertion avant/après n'importe quelle carte, première/dernière positions incluses,
-  annulation si dépôt hors zone). `action_zone` reste la source unique de l'ordre d'exécution —
-  Fight lit le tableau inversé. Validé par banc avec souris simulée à travers les vrais
-  InputManager/CardManager/ActionZone, y compris l'exécution d'une séquence réordonnée au Fight.
+  annulation si dépôt hors zone), avec **prévisualisation en temps réel** pendant le drag :
+  les autres cartes se décalent vers leurs futurs emplacements via une simulation locale
+  (`update_reorder_preview` + cascade existante), sans toucher au tableau ni aux
+  `starting_position` — les marqueurs suivent la validation uniquement. `action_zone` reste la
+  source unique de l'ordre d'exécution — Fight lit le tableau inversé. Validé par bancs avec
+  souris simulée (119 checks, y compris l'exécution d'une séquence réordonnée au Fight).
 - Mécanique **Dodge** opérationnelle : pip unique (max 1, non accumulable), fenêtre d'esquive
   bornée au créneau de son action dans la séquence (positionnable/réordonnable au drag), esquive
   intégrale de la première frappe du créneau (peu importe les dégâts) et du `CANCEL_COMBO`,

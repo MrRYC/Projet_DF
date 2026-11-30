@@ -24,6 +24,7 @@ var card_removed : bool = false
 var processing : bool
 var solo_attacker : bool = false
 var card_layout_tweens : Dictionary = {} #animation d'agencement active par carte (une seule animation de position par carte)
+var reorder_preview_index : int = -2 #index prévisualisé en cours (-2 = aucune prévisualisation, -1 = hors zone)
 
 
 func _ready() -> void:
@@ -103,7 +104,10 @@ func update_opponent_defensive_actions() -> void:
 
 #Calcule déterministe des positions des cartes de l'action zone sont à partir de l'ordre actuel du tableau
 func update_action_zone_positions() -> void:
-	var card_positions := calculate_action_zone_positions()
+	#fin de toute prévisualisation : le layout réel redevient la référence
+	reorder_preview_index = -2
+	
+	var card_positions := calculate_action_zone_positions(action_zone)
 	
 	for card_position in card_positions:
 		card_position[0].starting_position = card_position[1]
@@ -119,13 +123,14 @@ func update_action_zone_positions() -> void:
 		update_opponent_markers()
 
 #Renvoi des paires [carte, position] dans l'ordre de séquencement des actions, de la plus ancienne à la plus récente
-func calculate_action_zone_positions() -> Array:
+#card_order : l'action zone pour le layout réel, ou une simulation locale (prévisualisation)
+func calculate_action_zone_positions(card_order : Array) -> Array:
 	var card_positions : Array = []
 	var y_position : int = ACTION_ZONE_TOP_Y_POSITION
 	
-	#Lecture du tableau en démarrabt par la carte la plus ancienne
-	for i in range(action_zone.size()-1, -1, -1):
-		var card = action_zone[i]
+	#Lecture du tableau en démarrant par la carte la plus ancienne
+	for i in range(card_order.size()-1, -1, -1):
+		var card = card_order[i]
 		var flipped_offset : int = 0
 		
 		if card.is_flipped:
@@ -243,6 +248,28 @@ func move_card_to_index(card, new_index : int) -> void:
 	
 	#Actualisation des marqueurs de préviews des dégâts
 	update_opponent_defensive_actions()
+
+#Prévisualisation du réordonnancement lors d'un drag
+func update_reorder_preview(dragged_card, drop_index : int) -> void:
+	if drop_index == reorder_preview_index:
+		return #rien de nouveau à prévisualiser
+	reorder_preview_index = drop_index
+	
+	#simulation locale de l'ordre : le tableau réel n'est jamais modifié ici
+	var simulated : Array = action_zone.duplicate()
+	simulated.erase(dragged_card)
+	if drop_index < 0:
+		drop_index = action_zone.find(dragged_card) #hors zone : affichage d'origine
+	simulated.insert(clampi(drop_index, 0, simulated.size()), dragged_card)
+	
+	var card_positions := calculate_action_zone_positions(simulated)
+	
+	#seules les autres cartes se décalent : la carte déplacée suit le curseur (CardManager)
+	for i in range(card_positions.size()-1, -1, -1):
+		if card_positions[i][0] == dragged_card:
+			card_positions.remove_at(i)
+	
+	animate_cards_to_positions(card_positions)
 
 ###########################################################################
 #                          PLAYER INTENT MARKER                           #

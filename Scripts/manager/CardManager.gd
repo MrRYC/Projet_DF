@@ -37,6 +37,11 @@ func _process(_delta: float) -> void:
 		var mouse_pos = get_global_mouse_position()
 		card_being_dragged.position = Vector2(clamp(mouse_pos.x,0,screen_size.x),
 			clamp(mouse_pos.y,0,screen_size.y))
+		
+		#Prévisualisation du réordonnancement pendant le drag d'une carte dans l'Action_Zone
+		if card_being_dragged.current_area == card_being_dragged.board_area.IN_ACTION_ZONE:
+			var preview_index : int = action_zone_ref.get_drop_index(card_being_dragged.global_position, card_being_dragged)
+			action_zone_ref.update_reorder_preview(card_being_dragged, preview_index)
 	else:
 		pass
 
