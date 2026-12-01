@@ -118,7 +118,8 @@ func _on_incoming_hits(hit_count: int) -> void:
 		if card_index >= hit_count:
 			break
 
-		preview_shuffled_hand[card_index].set_incoming_hit_preview()
+		#preview_shuffled_hand[card_index].set_incoming_hit_preview()
+		preview_shuffled_hand[card_index].apply_status_visuals()
 
 func _on_drop_combo_cards() -> void:
 	if combo_cards.size() == 0:

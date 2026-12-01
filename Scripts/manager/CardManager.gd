@@ -52,7 +52,7 @@ func _process(_delta: float) -> void:
 
 func return_card_to_hand(card)-> void:
 	card.target = null
-	card.check_status()
+	#card.check_status()
 	player_hand_ref.add_card_to_hand(card)
 	update_card_size(card)
 	
@@ -73,14 +73,14 @@ func new_turn(_max_hand_size)-> void:
 	if action_zone_ref.action_zone.size() > 0:
 		for card in action_zone_ref.action_zone.duplicate():
 			check_destination_pile(card)
-			card.on_new_turn()
+			#card.on_new_turn()
 			card.queue_free()
 		action_zone_ref.action_zone.clear()
 
 	if player_hand_ref.player_hand.size() > 0:
 		for card in player_hand_ref.player_hand.duplicate():
 			send_card_to_discard(card)
-			card.on_new_turn()
+			#card.on_new_turn()
 			card.queue_free()
 		player_hand_ref.player_hand.clear()
 
@@ -319,17 +319,18 @@ func _on_new_turn(new_hand_size, _is_first_turn)-> void:
 	new_turn(new_hand_size)
 
 func _on_card_used_as_defense()->void:
-	var p_hand = player_hand_ref.player_hand
-	var i := randi_range(0, p_hand.size() - 1)
-	var removed_card = p_hand[i]
-	
-	if removed_card.status==0: #si statut intact
-		removed_card.status = 1 #statut fractured
-		removed_card.apply_status_visuals()
-		send_card_to_discard(removed_card)
-		removed_card.queue_free()
-	elif removed_card.status==1: #si statut fractured
-		removed_card.status = 2 #statut broken
-		removed_card.apply_status_visuals()
-		send_card_to_wound(removed_card)
-		removed_card.queue_free()
+	pass
+	#var p_hand = player_hand_ref.player_hand
+	#var i := randi_range(0, p_hand.size() - 1)
+	#var removed_card = p_hand[i]
+	#
+	#if removed_card.status==0: #si statut intact
+		#removed_card.status = 1 #statut fractured
+		#removed_card.apply_status_visuals()
+		#send_card_to_discard(removed_card)
+		#removed_card.queue_free()
+	#elif removed_card.status==1: #si statut fractured
+		#removed_card.status = 2 #statut broken
+		#removed_card.apply_status_visuals()
+		#send_card_to_wound(removed_card)
+		#removed_card.queue_free()

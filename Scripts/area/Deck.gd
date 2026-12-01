@@ -138,7 +138,8 @@ func create_card_in_hand(card_data):
 				card_augment[slot_index] = AUGMENTDB.AUGMENTS[augment_id].duplicate(true)
 				
 				#Check si l'effet est encore actif
-				if slot_effect["uses"]==0 && slot_effect["side_effect"]=="inactivate":
+				#if slot_effect["uses"]==0 && slot_effect["side_effect"]=="inactivate":
+				if slot_effect["uses"]==0 :
 					effect_inactive = true
 				else:
 					effect_inactive = false

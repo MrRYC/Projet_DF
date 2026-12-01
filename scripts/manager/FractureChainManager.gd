@@ -151,10 +151,7 @@ func pick_fracture_target():
 		return protected_cards[randi_range(0, protected_cards.size() - 1)]
 	return null
 
-#Règle visuelle d'une fracture qui atterrit sur une carte :
-#sans augment (ou capacité atteinte) -> statut BROKEN, aperçu rouge indiquant
-#l'envoi dans la pile wound à la résolution de fin de tour ;
-#sous capacité -> la carte reste INTACT, l'augment absorbe la fracture
+#Application de l'effet d'overlay de fracture sur une carte ciblée par une attaque
 func apply_fracture_visual(card) -> void:
 	if get_fracture_count(card) >= get_fracture_capacity(card):
 		card.status = CARD_DATA.card_status.BROKEN
