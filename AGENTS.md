@@ -46,7 +46,7 @@ Main (Node2D)
 ├── Player (Player.tscn, class PLAYER)         # group "Player"
 │   ├── PlayerArea2D (layer 15 / mask 8) + Image (Sprite2D)
 │   ├── DamagePreviewManager                   # préview dégâts entrants → main + HP
-│   ├── DefensiveActionsController (DefenseController)  # block/dodge/feint charges
+│   ├── DefensiveActionsController (DEFENSIVE_CONTROLLER)  # block/dodge/feint charges
 │   ├── HealthPips (Control, _draw custom)     # barre de vie en pips + preview clignotante
 │   │   └── DefensivePips                      # pips block/dodge/feint + pips cassés
 ├── TurnManager                                # orchestrateur de tour + phase d'exécution
@@ -63,7 +63,8 @@ Main (Node2D)
 │   └── ExhaustPile (Exhaust.gd)
 ├── UserInterface (UI.tscn)    # BattleHUD : ActionTimer ring, FightButton, EmptyActionZoneButton,
 │                              # TurnLabel, ComboMeter ; TrackHUD : TrackLabel + MiniEqualizer
-└── SoundManager                # playlist aléatoire du dossier assets/audio/background
+├── SoundManager                # playlist aléatoire du dossier assets/audio/background
+└── FractureChainManager       # registre des chaînes de transfert des fractures (pas encore branché)
 ```
 
 ### Flux de jeu (boucle opérationnelle)
@@ -102,6 +103,7 @@ Main (Node2D)
 | `ComboDB.gd` (`Combo` / `BOXING_COMBO`) | 16 combos de boxe | **NON branché** |
 | `CardDB.gd` (`CARD_DB.CARDS`) | doublon générique de PlayerDeck | **non utilisé** |
 | `AugmentData.gd` (`AUGMENT_DATA`) | classe augment Node2D | **non utilisé** |
+| `FractureChain.gd` (`FRACTURE_CHAIN`) | chaîne de transfert d'une fracture : `transfer_id`, carte d'origine, portrice courante, historique chronologique | **étape 1/3 complète** — données validées (22 checks) ; branchement aux déplacements et visuels = étapes 2-3 |
 
 Les cartes instanciées ne portent qu'un **snapshot** (`id`, `status`, `slot_number`,
 `effect_per_slot` avec `uses`) ; les définitions complètes sont rechargées depuis `PLAYERDECK` à
@@ -115,8 +117,9 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
   Type = $"../Chemin"`, suffixe `_ref`) → `#variables du script` → `_ready()` → sections métier →
   bannière `SIGNALS INTERCEPTION` avec handlers `_on_<nom_du_signal>`.
 - **`class_name` en SCREAMING_CASE** pour entités et data : `PLAYER`, `OPPONENT`, `CARD_DATA`,
-  `OPPONENT_DATA`, `OPPONENTS_SETS`, `PLAYERDECK`, `AUGMENTDB`, `CARD_DB`, `MARKER`.
-  **PascalCase** pour composants réutilisables : `DefenseController`, `HealthPips`,
+  `OPPONENT_DATA`, `OPPONENTS_SETS`, `PLAYERDECK`, `AUGMENTDB`, `CARD_DB`, `MARKER`,
+  `DEFENSIVE_CONTROLLER` (ex-`DefenseController`, renommé par l'auteur le 01/12/2026),
+  `FRACTURE_CHAIN`. **PascalCase** pour composants réutilisables : `HealthPips`,
   `DefensivePips`, `SlotEffectRegistry`, `DamagePreviewManager`. (Incohérence connue : `Combo`.)
 - **Communication inter-nœuds : quasi exclusivement via `EventBus`** (connect dans `_ready`,
   handlers `_on_*`). Références directes uniquement parent↔enfant ou voisins immédiats (`$"../"`).
@@ -191,6 +194,14 @@ chaque pioche. Un augment épuisé avec `side_effect = "inactivate"` rend la car
   dessiné en `_draw`, label de track.
 
 ### Incomplet / volontairement temporaire
+- **Chaînes de transfert des fractures (implémentation guidée en 3 étapes, auteur = pilote du code)** :
+  étape 1 **complète** — `FRACTURE_CHAIN` (`scripts/resources/FractureChain.gd`, RefCounted :
+  transfer_id, portrice, historique, is_active) + `FractureChainManager`
+  (`scripts/manager/FractureChainManager.gd`, registre : create/transfer/close/get/reset,
+  ids uniques monotons jamais réutilisés) installé dans `main.tscn` mais **dormant** : aucun
+  appel depuis les mécaniques existantes. Étape 2 à venir : branchement aux déplacements de
+  cartes (création à la fracture, transfert quand la portrice est jouée) + visuels ; étape 3 :
+  résolution fin de tour + piles. Ne pas implémenter ces branchements sans l'auteur.
 - **Combos non implémentés** : `ComboDB` (16 combos) n'est référencé nulle part ;
   `PlayerHand.combo_cards` n'est jamais rempli ; `drop_combo_cards` ne fait rien ; les cartes des
   combos (Esquive, Feinte, Rear_Cross…) n'existent pas dans `PLAYERDECK`. `combo_meter` n'est

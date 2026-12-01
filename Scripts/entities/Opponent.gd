@@ -2,7 +2,7 @@ extends Node2D
 class_name OPPONENT
 
 #variables du script
-var defense_controller: DefenseController
+var defense_controller: DEFENSIVE_CONTROLLER
 var data: OPPONENT_DATA
 var current_hp: int = 0
 var extra_damage: int = 0
@@ -125,7 +125,7 @@ func consume_damage_preview(damage: int) -> void:
 	$HealthPips.consume_damage_preview(damage, defense_controller.has_block())
 
 func update_opponent_pips_block() -> void:
-	$HealthPips.set_charges(defense_controller.get_block(),defense_controller.get_dodge(),defense_controller.get_feint())
+	$HealthPips.set_charges(defense_controller.get_block(),defense_controller.get_dodge())
 
 func clear_previewed_damage() -> void:
 	$HealthPips.clear_previewed_damage()
@@ -173,14 +173,8 @@ func reset_for_new_turn()-> void:
 	is_action_performed = false
 	clear_previewed_damage()
 	defense_controller.reset_for_new_turn()
-	$HealthPips.set_charges(0,0,0)
+	$HealthPips.set_charges(0,0)
 
 ###########################################################################
 #                          SIGNALS INTERCEPTION                           #
 ###########################################################################
-
-
-
-#func _on_block_changed(_value) -> void:
-	#defense_controller.get_block()
-	#update_opponent_pips_block()

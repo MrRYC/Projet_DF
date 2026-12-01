@@ -2,7 +2,7 @@ extends Node2D
 class_name PLAYER
 
 #variables du script
-@onready var defense_controller: DefenseController = $DefensiveActionsController
+@onready var defense_controller: DEFENSIVE_CONTROLLER = $DefensiveActionsController
 var max_health : int = 0
 var current_health : int = 0
 var cards_in_hand : int = 0
@@ -16,7 +16,6 @@ func _ready() -> void:
 
 	defense_controller.block_changed.connect(_on_block_changed)
 	defense_controller.dodge_changed.connect(_on_dodge_changed)
-	defense_controller.feint_changed.connect(_on_feint_changed)
 
 ###########################################################################
 #                             HEALTH MANAGEMENT                           #
@@ -81,7 +80,7 @@ func update_preview(amount)-> void:
 	$HealthPips.set_preview_damage(amount)
 
 func update_player_pips_block() -> void:
-	$HealthPips.set_charges(defense_controller.get_block(),defense_controller.get_dodge(),defense_controller.get_feint())
+	$HealthPips.set_charges(defense_controller.get_block(),defense_controller.get_dodge())
 
 func consume_damage_preview(damage: int) -> void:
 	$HealthPips.consume_damage_preview(damage, defense_controller.has_block())
@@ -120,9 +119,5 @@ func _on_dodge_changed(_value) -> void:
 	defense_controller.get_dodge()
 	update_player_pips_block()
 
-func _on_feint_changed(_value) -> void:
-	defense_controller.get_feint()
-	update_player_pips_block()
-	
 func _on_player_hand_signal(value)->void:
 	cards_in_hand = value

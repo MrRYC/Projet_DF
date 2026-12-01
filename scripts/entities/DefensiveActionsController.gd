@@ -1,10 +1,9 @@
 extends Node
-class_name DefenseController
+class_name DEFENSIVE_CONTROLLER
 
 #signaux
 signal block_changed(value: int)
 signal dodge_changed(value: int)
-signal feint_changed(value: int)
 
 #constantes
 const MAX_DODGE_CHARGES : int = 1 #ressource dodge non accumulable
@@ -12,7 +11,6 @@ const MAX_DODGE_CHARGES : int = 1 #ressource dodge non accumulable
 #variables du script
 var block_charges: int = 0
 var dodge_charges: int = 0
-var feint_charges: int = 0
 
 ###########################################################################
 #                           GESTION DU BLOCAGE                            #
@@ -69,34 +67,9 @@ func expire_dodge() -> void:
 		set_dodge(0)
 
 ###########################################################################
-#                          GESTION DES FEINTES                           #
-###########################################################################
-
-func get_feint() -> int:
-	return feint_charges
-
-func set_feint(value: int) -> void:
-	feint_charges = value
-	feint_changed.emit(feint_charges)
-
-func add_feint(value: int) -> void:
-	feint_charges += value
-	feint_changed.emit(feint_charges)
-
-func has_feint() -> bool:
-	return feint_charges > 0
-
-func try_to_feint() -> bool:
-	if !has_feint():
-		return false
-	set_feint(feint_charges - 1)
-	return true
-
-###########################################################################
 #                            RESET DES VALEURS                            #
 ###########################################################################
 
 func reset_for_new_turn() -> void:
 	set_block(0)
 	set_dodge(0)
-	set_feint(0)

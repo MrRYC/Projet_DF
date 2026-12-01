@@ -93,11 +93,12 @@ func set_incoming_hit_preview() -> void:
 
 	$CardStatusImage.visible = true
 	is_card_targeted = true
-	status_preview_tween = create_tween()
-	status_preview_tween.set_loops()
 	
-	status_preview_tween.tween_property(self, "modulate:a", 0.75, 1.1)
-	status_preview_tween.tween_property(self, "modulate:a", 1.0, 1.1)
+	#Gestion du blink de la carte ciblée
+	#status_preview_tween = create_tween()
+	#status_preview_tween.set_loops()
+	#status_preview_tween.tween_property(self, "modulate:a", 0.75, 1.1)
+	#status_preview_tween.tween_property(self, "modulate:a", 1.0, 1.1)
 
 func cancel_incoming_hit_preview() -> void:
 	if status_preview_tween and status_preview_tween.is_valid():
@@ -117,6 +118,10 @@ func apply_status_visuals() -> void:
 			$CardStatusImage.texture = load("res://assets/fighting_style/Broken_card.png")
 
 		$CardStatusImage.visible = true
+
+func clear_status_visuals() -> void:
+	status = card_status.INTACT
+	$CardStatusImage.visible = false
 
 ###########################################################################
 #                          SIGNALS INTERCEPTION                           #

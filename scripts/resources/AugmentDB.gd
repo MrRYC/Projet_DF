@@ -4,28 +4,28 @@ class_name AUGMENTDB
 const AUGMENTS = {
 	"Block_Augment" : {
 		"id" : "Block",
-		"description" : "add 1 block",
+		"description" : "",
 		"side_effect" : null,
 		"condition" : null,
-		"time_cost" : 0.5,
+		"time_cost" : 1.0,
 		"value" : 1,
 		"uses" : null
 	}, 
 	"Dodge_Augment" : {
 		"id" : "Dodge",
-		"description" : "add 1 dodge",
+		"description" : "",
 		"side_effect" : "inactivate",
 		"condition" : null,
-		"time_cost" : 0.6,
+		"time_cost" : 1.0,
 		"value" : 1,
 		"uses" : 2
 	}, 
-	"Feint_Augment" : {
-		"id" : "Feint",
-		"description" : "execute 1 feint",
+	"Fracture_Augment" : {
+		"id" : "Fracture",
+		"description" : "",
 		"side_effect" : "exhaust",
 		"time_cost" : 1.0,
 		"value" : 1,
-		"uses" : 1,
+		"uses" : 2,
 	}
 }

@@ -7,7 +7,6 @@ var is_new_card_in_action_zone: bool = false
 var is_resolving_action_zone: bool = false
 var block_charges: int = 0
 var dodge_charges: int = 0
-var feint_charges: int = 0
 var pip_height: float = 6.0
 var min_pip_width: float = 4.0
 var max_pip_width: float = 20.0
@@ -15,9 +14,8 @@ var pip_gap: float = 1.0
 var outline: bool = true
 var broken_pips_count: int = 0
 
-var color_block_activated: Color = Color(0, 0.2, 0.9, 1)
-var color_dodge_activated: Color = Color(0.5, 0.4, 0.8, 1.0)
-var color_feint_activated: Color = Color(0.86, 0.312, 0.103, 1.0)
+var color_block_activated: Color = Color(0.252, 0.474, 1.0, 1.0)
+var color_dodge_activated: Color = Color(0.124, 0.571, 0.327, 1.0)
 var color_broken_pip: Color = Color(0.5, 0.5, 0.5, 1.0)
 
 var defensive_action_queue: Array[Dictionary] = []
@@ -30,12 +28,11 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(0.0, pip_height)
 
 func get_total_charges() -> int:
-	return block_charges + dodge_charges + feint_charges
+	return block_charges + dodge_charges
 	
-func set_charges(block: int, dodge : int, feint : int) -> void:
+func set_charges(block: int, dodge : int) -> void:
 	block_charges = block
 	dodge_charges = dodge
-	feint_charges = feint
 	queue_redraw()
 
 func set_broken_block(count: int) -> void:
@@ -45,7 +42,6 @@ func set_broken_block(count: int) -> void:
 func clear() -> void:
 	block_charges = 0
 	dodge_charges = 0
-	feint_charges = 0
 	queue_redraw()
 
 func _draw() -> void:
@@ -86,11 +82,9 @@ func _draw() -> void:
 		if i < block_charges:
 			c = color_broken_pip if i < broken else color_block_activated
 		elif i < block_charges + dodge_charges:
-			# esquive
 			c = color_dodge_activated
 		else:
-			# feinte
-			c = color_feint_activated
+			pass
 
 		draw_rect(rect, c, true)
 
@@ -116,8 +110,6 @@ func _on_player_defensive_action_preview(type, value)-> void:
 		block_charges += value
 	elif type == "Dodge":
 		dodge_charges += value
-	elif type == "Feint":
-		feint_charges += value
 	
 	queue_redraw()
 
@@ -130,7 +122,5 @@ func _on_player_defensive_action_removed(type, value)-> void:
 		block_charges -= value
 	elif type == "Dodge":
 		dodge_charges -= value
-	elif type == "Feint":
-		feint_charges -= value
 	
 	queue_redraw()

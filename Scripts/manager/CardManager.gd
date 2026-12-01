@@ -11,6 +11,7 @@ const ENEMY_COLLISION_MASK = 1
 @onready var player_hand_ref: Node2D = $"../PlayerHand"
 @onready var action_zone_ref: Node = $"../ActionZone"
 @onready var player_ref : Node2D = $"../Player"
+@onready var fracture_chain_manager_ref : Node = $"../FractureChainManager"
 @onready var deck_pile_ref: Node2D = $"../Piles/DeckPile"
 @onready var wound_pile_ref: Node2D = $"../Piles/WoundPile"
 @onready var discard_pile_ref: Node2D = $"../Piles/DiscardPile"
@@ -62,6 +63,7 @@ func send_card_to_action_zone(card, opponent)-> void:
 	card.target = opponent
 	action_zone_ref.add_card_to_action_zone(card)
 	player_hand_ref.remove_card_from_hand(card)
+	fracture_chain_manager_ref.transfer_chains_to_hand(card, player_hand_ref.player_hand) #la fracture portée par la carte jouee est réattribuée à carte aléatoire en main
 
 ###########################################################################
 #                             TURN MANAGEMENT                             #

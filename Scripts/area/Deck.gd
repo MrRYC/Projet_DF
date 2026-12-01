@@ -12,6 +12,7 @@ var player_deck_prepared : Array[CARD_DATA] = []
 var player_deck : Array = []
 var deck_size : int = 0
 var nb_turn : int = 1
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	EventBus.turn_increased.connect(_on_turn_increase)
@@ -64,9 +65,10 @@ func build_card_from_dictionaries(card_id):
 				if not card_data_snapshot["effect_per_slot"].has(slot_index):
 					card_data_snapshot["effect_per_slot"][slot_index] = {}
 				card_data_snapshot["effect_per_slot"][slot_index]["id"] = augment["id"]
+
 				card_data_snapshot["effect_per_slot"][slot_index]["uses"] = augment["uses"]
 				card_data_snapshot["effect_per_slot"][slot_index]["side_effect"] = augment["side_effect"]
-	
+
 	return card_data_snapshot
 
 func add_augments(card_id):
@@ -115,6 +117,7 @@ func draw():
 func create_card_in_hand(card_data):
 	var card_id = card_data["id"]
 	var effect_inactive = false
+	var augment_data = AUGMENT_DATA.new()
 
 	#Récupération des données de la carte
 	var orignal_data: Dictionary = PLAYERDECK.CARDS[card_id]
@@ -143,6 +146,11 @@ func create_card_in_hand(card_data):
 				#Mise à jour de la valeur "uses" de l'augment
 				if slot_effect.has("uses"):
 					card_augment[slot_index]["uses"] = slot_effect["uses"]
+					if card_augment[slot_index]["id"] == "Fracture":
+						card_augment[slot_index]["description"] = augment_data.get_augment_description(card_augment[slot_index]["id"],card_augment[slot_index]["uses"])
+					else:
+						card_augment[slot_index]["description"] = augment_data.get_augment_description(card_augment[slot_index]["id"],card_augment[slot_index]["value"])
+
 			else: #Stockackage de l'augment si inconnu dans la BD
 				push_error("Augment '%s' not found in AugmentDB" % augment_id)
 				card_augment[slot_index] = {}

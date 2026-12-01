@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://bmpp16khxqdj1" path="res://scripts/manager/TurnManager.gd" id="7_ralk2"]
 [ext_resource type="Texture2D" uid="uid://su31nwdnhwny" path="res://assets/resources/piles/Deck.png" id="9_yaehf"]
 [ext_resource type="Script" uid="uid://b0uxxt4by12e6" path="res://scripts/area/ActionZone.gd" id="10_65qkc"]
+[ext_resource type="Script" uid="uid://bvokjdmhrycn7" path="res://scripts/manager/FractureChainManager.gd" id="10_cegan"]
 [ext_resource type="Script" uid="uid://bmgjtmwj7dd8t" path="res://scripts/area/Exhaust.gd" id="10_sc1dx"]
 [ext_resource type="Texture2D" uid="uid://cqmtcp5a8w5v0" path="res://assets/resources/piles/Wound_pile.png" id="11_2cqfq"]
 [ext_resource type="PackedScene" uid="uid://wmk2a447h42f" path="res://scenes/Player.tscn" id="11_5vvyt"]
@@ -56,6 +57,9 @@ script = ExtResource("3_o0gpq")
 
 [node name="ActionZone" type="Node" parent="." unique_id=676985968]
 script = ExtResource("10_65qkc")
+
+[node name="FractureChainManager" type="Node" parent="." unique_id=537647141]
+script = ExtResource("10_cegan")
 
 [node name="Piles" type="Node2D" parent="." unique_id=781224981]
 position = Vector2(150, 950)
