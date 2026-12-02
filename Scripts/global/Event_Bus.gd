@@ -90,9 +90,6 @@ signal deck_loaded(int)
 signal drop_combo_cards()
 signal get_cards_in_hand()
 
-#signals from Player to CardManager
-signal fracture_a_random_card()
-
 #signals from DamagePreviewManager to PlayerHand
 signal card_preview_hits_requested(int)
 

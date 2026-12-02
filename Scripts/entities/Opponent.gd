@@ -120,6 +120,10 @@ func update_health() -> void:
 func set_incoming_preview(broken_blocks: int, hp_damage: int) -> void:
 	$HealthPips.set_block_preview_broken(max(0, broken_blocks))
 	$HealthPips.set_preview_damage(max(0, hp_damage))
+	if hp_damage >= current_hp:
+		print("cancel ennemi actions mais attention treshold opponent")
+	if hp_damage < current_hp:
+		print("action ennemi à venir")
 
 func consume_damage_preview(damage: int) -> void:
 	$HealthPips.consume_damage_preview(damage, defense_controller.has_block())

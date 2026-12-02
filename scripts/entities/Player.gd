@@ -37,12 +37,6 @@ func take_damage(amount)-> void:
 		check_block()
 		return
 	
-	#if no defense,check if player has a card in hand
-	EventBus.get_cards_in_hand.emit()
-	if cards_in_hand > 0:
-		EventBus.fracture_a_random_card.emit()
-		return
-	
 	current_health -= amount
 	EventBus.combo_meter_cancelled.emit()
 
